@@ -1,7 +1,20 @@
+- name: Read the installed containerd package version
+  ansible.builtin.command: dpkg-query -W -f '${db:Status-Abbrev}${Version}' containerd
+  register: containerd_installed
+  changed_when: false
+  failed_when: false
+  check_mode: false
+
+# Skipped when the right version is installed. Ubuntu publishes new package
+# revisions of the same version (2.2.1-0ubuntu1~24.04.x), and the pattern
+# below would match them and try to move the held package.
 - name: Install containerd
   ansible.builtin.apt:
     name: "containerd={{ containerd_version }}-*"
     state: present
+  when: >-
+    (containerd_installed.stdout | default(''))
+    is not match('[hi]i ' ~ (containerd_version | regex_escape) ~ '-')
 
 # Without the hold, unattended-upgrades may move containerd to a new version
 # under a running cluster.
