@@ -116,7 +116,7 @@ adjust it and commit it first.
 `-K` asks for the sudo password. The playbook creates and mounts the
 volumes, switches off swap, installs containerd and the Kubernetes packages
 in the versions from `vars/common.yaml` and puts them on hold. On a control
-plane node it also installs helm, cilium, etcdctl and etcdutl and the
+plane node it also installs helm, cilium, kubeseal, etcdctl and etcdutl and the
 scripts for etcd snapshots, pod cleanup and power-off.
 
 To see what a run would change without changing anything:
@@ -223,6 +223,17 @@ request 2212. Harmless here, no policy intercepts TLS.
 Use the chart version from `apps/argocd.yaml`. The release name must be
 `argocd`.
 
+Key pair of Sealed Secrets, before the root application. The controller
+creates a key of its own if it finds none, and then cannot decrypt anything
+in this repository. Get `sealed.key` and `sealed.crt` from the password
+manager, copy them to `/dev/shm/ss` on the node (a RAM disk), then:
+
+    kubectl -n kube-system create secret tls sealed-secrets-key-lab \
+      --cert=/dev/shm/ss/sealed.crt --key=/dev/shm/ss/sealed.key
+    kubectl -n kube-system label secret sealed-secrets-key-lab \
+      sealedsecrets.bitnami.com/sealed-secrets-key=active
+    rm -r /dev/shm/ss
+
 Root application:
 
     kubectl apply -f bootstrap/root.yaml
@@ -234,6 +245,8 @@ Checks, a few minutes later:
 
     kubectl get applications -n argocd      # all Synced and Healthy
     kubectl -n gateway get gateway lab      # 192.168.1.240, PROGRAMMED True
+    kubeseal --fetch-cert | diff - components/sealed-secrets/sealing-cert.pem \
+      && echo "sealing key ok"
 
 From the workstation:
 
@@ -287,8 +300,9 @@ What a new bootstrap does not bring back:
 - The Argo CD admin password. It is the initial one again.
 - Write access to this repository after a disk failure. The deploy key lives
   on the node only. Create a new one and register it on GitHub.
-- Data on persistent volumes and the keys of Sealed Secrets, once the
-  platform has them.
+- Data on persistent volumes.
+- The key pair of Sealed Secrets. It comes from the password manager, see
+  section 6.
 
 ## Reset a node
 

@@ -13,7 +13,7 @@
 #   - the cluster (kubeadm reset), /etc/kubernetes, /var/lib/kubelet
 #   - kubelet, kubeadm, kubectl, containerd and their configuration
 #   - the contents of the volumes /var/lib/etcd and /var/lib/containerd
-#   - helm, cilium, etcdctl, etcdutl in /usr/local/bin
+#   - helm, cilium, kubeseal, etcdctl, etcdutl in /usr/local/bin
 #   - the snapshot, cleanup and power-off scripts with their systemd units
 #   - kernel module, sysctl and logind settings written by the playbook
 #
@@ -140,7 +140,7 @@ rm -f /etc/systemd/system/etcd-snapshot.service \
       /etc/systemd/system/etcd-snapshot.timer \
       /etc/systemd/system/k8s-prune-terminated.service \
       /etc/systemd/system/k8s-prune-terminated.timer
-rm -f /usr/local/bin/helm /usr/local/bin/cilium \
+rm -f /usr/local/bin/helm /usr/local/bin/cilium /usr/local/bin/kubeseal \
       /usr/local/bin/etcdctl /usr/local/bin/etcdutl
 systemctl daemon-reload >/dev/null 2>&1 || true
 systemctl kill -s HUP systemd-logind >/dev/null 2>&1 || true

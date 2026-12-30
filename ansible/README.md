@@ -15,7 +15,7 @@ Where it fits in: `bootstrap/README.md`, section 3.
 | `containerd` | all | containerd with the systemd cgroup driver, on hold |
 | `kubernetes` | all | kubelet, kubeadm, kubectl, on hold |
 | `shutdown` | all | shutdown delay in systemd-logind |
-| `tools` | control plane | helm, cilium |
+| `tools` | control plane | helm, cilium, kubeseal |
 | `control-plane` | control plane | etcdctl, etcdutl, etcd snapshots, pod cleanup, `node-off` |
 
 - `vars/common.yaml`: versions and volume sizes for all nodes.

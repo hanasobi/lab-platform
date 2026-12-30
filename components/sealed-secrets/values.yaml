@@ -1,0 +1,8 @@
+# Namespace and name below are the defaults of kubeseal, so it finds the
+# controller without extra options.
+fullnameOverride: sealed-secrets-controller
+
+# The key pair is created by hand and stored in the password manager, see
+# bootstrap/README.md, section 6. "0" switches off the automatic renewal: a
+# new key every 30 days would exist in the cluster only.
+keyrenewperiod: "0"

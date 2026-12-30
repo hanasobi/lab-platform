@@ -15,6 +15,9 @@ containerd_version: "2.2.1"
 # cluster (kubectl -n kube-system get pod -l component=etcd -o yaml | grep image:).
 helm_version: v4.2.0
 cilium_cli_version: v0.20.3
+# Same version as the controller (appVersion of the chart in
+# apps/sealed-secrets.yaml). Without the leading "v".
+kubeseal_version: 0.41.2
 etcd_version: v3.6.8
 
 # Storage. Volumes are created once and never resized by the playbook.

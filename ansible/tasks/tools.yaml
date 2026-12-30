@@ -36,3 +36,24 @@
         - cilium
   when: >-
     ('cilium-cli: ' ~ cilium_cli_version ~ ' ') not in (cilium_installed.stdout | default(''))
+
+- name: Read the installed kubeseal version
+  ansible.builtin.command: kubeseal --version
+  register: kubeseal_installed
+  changed_when: false
+  failed_when: false
+  check_mode: false
+
+- name: Install kubeseal
+  ansible.builtin.include_tasks: binary.yaml
+  vars:
+    kubeseal_release: "https://github.com/bitnami-labs/sealed-secrets/releases/download/v{{ kubeseal_version }}"
+    tool:
+      name: kubeseal {{ kubeseal_version }}
+      url: "{{ kubeseal_release }}/kubeseal-{{ kubeseal_version }}-linux-{{ arch }}.tar.gz"
+      checksum: "{{ kubeseal_release }}/sealed-secrets_{{ kubeseal_version }}_checksums.txt"
+      members:
+        - kubeseal
+  when: >-
+    (kubeseal_installed.stdout | default('') | trim)
+    != ('kubeseal version: ' ~ kubeseal_version)
