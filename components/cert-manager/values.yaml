@@ -1,0 +1,9 @@
+crds:
+  enabled: true
+  # Removing the CRDs would remove every certificate in the cluster.
+  keep: true
+
+# A Helm hook that only waits for the API after an installation. Argo CD would
+# run the job on every sync.
+startupapicheck:
+  enabled: false

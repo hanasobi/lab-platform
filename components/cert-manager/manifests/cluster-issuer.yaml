@@ -1,0 +1,9 @@
+# The key pair is the SealedSecret in lab-ca-sealed.yaml. A ClusterIssuer
+# reads its secret from the namespace of cert-manager.
+apiVersion: cert-manager.io/v1
+kind: ClusterIssuer
+metadata:
+  name: lab-ca
+spec:
+  ca:
+    secretName: lab-ca

@@ -11,6 +11,7 @@ spec:
     - https://github.com/hanasobi/lab-platform.git
     - https://argoproj.github.io/argo-helm
     - https://bitnami.github.io/sealed-secrets
+    - https://charts.jetstack.io
     - https://github.com/rancher/local-path-provisioner.git
   destinations:
     - server: https://kubernetes.default.svc

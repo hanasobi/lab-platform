@@ -1,0 +1,29 @@
+# Separate from cert-manager itself: the issuer needs the CRDs and the running
+# webhook. On a new cluster the first attempts fail, hence the retries.
+apiVersion: argoproj.io/v1alpha1
+kind: Application
+metadata:
+  name: cert-manager-config
+  namespace: argocd
+spec:
+  project: platform
+  source:
+    repoURL: https://github.com/hanasobi/lab-platform.git
+    targetRevision: main
+    path: components/cert-manager/manifests
+  destination:
+    server: https://kubernetes.default.svc
+    namespace: cert-manager
+  syncPolicy:
+    syncOptions:
+      - CreateNamespace=true
+      - SkipDryRunOnMissingResource=true
+    automated:
+      prune: true
+      selfHeal: true
+    retry:
+      limit: 10
+      backoff:
+        duration: 15s
+        factor: 2
+        maxDuration: 3m

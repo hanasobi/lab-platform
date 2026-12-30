@@ -1,0 +1,26 @@
+# OpenSSL configuration of the lab CA, used once to create it:
+#
+#   openssl ecparam -name prime256v1 -genkey -noout -out ca.key
+#   openssl req -x509 -new -key ca.key -sha256 -days 3650 -config ca.cnf -out ca.crt
+#
+# The name constraints limit the CA to lab.home.arpa and its subdomains. The
+# workstations trust this CA, so a stolen key must not be able to sign for
+# any other site. IP addresses are excluded altogether.
+[req]
+distinguished_name = dn
+x509_extensions = v3_ca
+prompt = no
+
+[dn]
+CN = Lab CA (lab.home.arpa)
+
+[v3_ca]
+basicConstraints = critical, CA:TRUE, pathlen:0
+keyUsage = critical, keyCertSign, cRLSign
+subjectKeyIdentifier = hash
+nameConstraints = critical, @nc
+
+[nc]
+permitted;DNS.0 = lab.home.arpa
+excluded;IP.0 = 0.0.0.0/0.0.0.0
+excluded;IP.1 = 0:0:0:0:0:0:0:0/0:0:0:0:0:0:0:0
