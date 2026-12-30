@@ -17,8 +17,10 @@ Sections 1 to 3 apply to every node. Sections 4 to 7 run once per cluster,
 on the first control plane node. Joining further nodes and upgrades are not
 part of this file yet.
 
-Status: sections 3 to 7 have not been run in one go on an empty node yet.
-Sections 1 and 2 describe how node-01 was installed in July 2026.
+Status: sections 3 to 7 were run in one go on node-01 on 19 October 2026,
+after "Reset a node", with Cilium 1.19.4. Not tested with the versions
+changed since then. Sections 1 and 2 describe how node-01 was installed in
+July 2026.
 
 Values used below (node-01):
 
@@ -175,13 +177,14 @@ Checks:
 ## 5. Network
 
 Gateway API CRDs first. Cilium requires them before Gateway API is enabled.
+Cilium 1.20 needs at least v1.6.1, the file in the repository is v1.6.3.
 
     kubectl apply --server-side -f components/gateway-api-crds/standard-install.yaml
 
 Cilium:
 
     helm repo add cilium https://helm.cilium.io
-    helm install cilium cilium/cilium --version 1.19.4 \
+    helm install cilium cilium/cilium --version 1.20.6 \
       -n kube-system -f components/cilium/values.yaml
     kubectl -n kube-system rollout status ds/cilium
     cilium status --wait
@@ -201,10 +204,9 @@ Recommended after a new installation, takes 10 to 20 minutes:
     cilium connectivity test
     kubectl get ns -o name | grep cilium-test | xargs -r kubectl delete
 
-A failing `check-log-errors` with "no kind is registered for the type
-v1alpha2.TLSRouteList" in the log of the operator is harmless. The CRDs
-come from the standard channel, which has no TLSRoute. Seen in July 2026.
 The test does not always remove its namespaces, hence the second command.
+With Cilium 1.19 the check `check-log-errors` failed because the CRDs had no
+TLSRoute. The CRDs of v1.6 include it, so that failure is no longer expected.
 
 ## 6. Argo CD
 
