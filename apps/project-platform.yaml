@@ -10,6 +10,7 @@ spec:
   sourceRepos:
     - https://github.com/hanasobi/lab-platform.git
     - https://argoproj.github.io/argo-helm
+    - https://github.com/rancher/local-path-provisioner.git
   destinations:
     - server: https://kubernetes.default.svc
       namespace: '*'

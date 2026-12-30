@@ -1,0 +1,19 @@
+# Volumes live on the logical volume pvc-lv (ansible/vars/common.yaml). The
+# default of the chart, /opt/local-path-provisioner, is on the root volume.
+nodePathMap:
+  - node: DEFAULT_PATH_FOR_NON_LISTED_NODES
+    paths:
+      - /var/lib/local-path-provisioner
+
+storageClass:
+  name: local-path
+  defaultClass: true
+  # Fixed name. The default of the chart is derived from the release name, and
+  # the provisioner of a StorageClass cannot be changed later.
+  provisionerName: rancher.io/local-path
+  # Deleting a claim deletes its data. The requested size is not enforced.
+  reclaimPolicy: Delete
+
+# Creates and removes the directory of a volume. The chart uses "latest".
+helperImage:
+  tag: 1.37.0

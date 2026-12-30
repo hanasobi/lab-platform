@@ -1,0 +1,29 @@
+apiVersion: argoproj.io/v1alpha1
+kind: Application
+metadata:
+  name: local-path-provisioner
+  namespace: argocd
+spec:
+  project: platform
+  sources:
+    # The project publishes no Helm repository, the chart lives in its Git
+    # repository.
+    - repoURL: https://github.com/rancher/local-path-provisioner.git
+      path: deploy/chart/local-path-provisioner
+      targetRevision: v0.0.38
+      helm:
+        releaseName: local-path-provisioner
+        valueFiles:
+          - $values/components/local-path-provisioner/values.yaml
+    - repoURL: https://github.com/hanasobi/lab-platform.git
+      targetRevision: main
+      ref: values
+  destination:
+    server: https://kubernetes.default.svc
+    namespace: local-path-storage
+  syncPolicy:
+    syncOptions:
+      - CreateNamespace=true
+    automated:
+      prune: true
+      selfHeal: true
