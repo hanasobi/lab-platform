@@ -208,6 +208,11 @@ The test does not always remove its namespaces, hence the second command.
 With Cilium 1.19 the check `check-log-errors` failed because the CRDs had no
 TLSRoute. The CRDs of v1.6 include it, so that failure is no longer expected.
 
+Four tests named `client-egress-l7-*tls-headers*` fail with Cilium 1.20.6
+and HTTP 503. The default target one.one.one.one serves a P-384 certificate
+since December 2026, which this Envoy build rejects. See cilium/proxy pull
+request 2212. Harmless here, no policy intercepts TLS.
+
 ## 6. Argo CD
 
     helm repo add argo https://argoproj.github.io/argo-helm

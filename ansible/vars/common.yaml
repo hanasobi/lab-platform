@@ -5,15 +5,15 @@ timezone: Europe/Berlin
 
 # Versions. Changing one of these is part of an upgrade, not of a normal run:
 # the packages are on hold, so apt refuses to move them from here.
-kubernetes_minor: "1.35"
-kubernetes_version: "1.35.6"
+kubernetes_minor: "1.36"
+kubernetes_version: "1.36.8"
 containerd_version: "2.2.1"
 
 # Control plane tooling. etcd_version must match the etcd image of the
 # cluster (kubectl -n kube-system get pod -l component=etcd -o yaml | grep image:).
 helm_version: v4.2.0
-cilium_cli_version: v0.19.2
-etcd_version: v3.6.6
+cilium_cli_version: v0.20.3
+etcd_version: v3.6.8
 
 # Storage. Volumes are created once and never resized by the playbook.
 # Grow one by hand: lvextend -r -L +100G /dev/<vg>/<lv>
