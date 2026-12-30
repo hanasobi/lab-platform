@@ -12,7 +12,17 @@ spec:
   destination:
     server: https://kubernetes.default.svc
     namespace: gateway
+  # The certificate needs the CRDs of cert-manager. On a new cluster the first
+  # attempts fail, hence the retries.
   syncPolicy:
+    syncOptions:
+      - SkipDryRunOnMissingResource=true
     automated:
       prune: true
       selfHeal: true
+    retry:
+      limit: 10
+      backoff:
+        duration: 15s
+        factor: 2
+        maxDuration: 3m

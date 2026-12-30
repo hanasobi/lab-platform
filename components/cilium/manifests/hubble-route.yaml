@@ -7,7 +7,7 @@ spec:
   parentRefs:
     - name: lab
       namespace: gateway
-      sectionName: http
+      sectionName: https
   hostnames:
     - hubble.lab.home.arpa
   rules:

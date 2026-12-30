@@ -14,10 +14,25 @@ spec:
     - type: IPAddress
       value: 192.168.1.240
   listeners:
+    # Only for the redirect in redirect.yaml. Routes from other namespaces are
+    # not accepted here, so no UI ends up on plain HTTP by mistake.
     - name: http
       protocol: HTTP
       port: 80
       hostname: "*.lab.home.arpa"
+      allowedRoutes:
+        namespaces:
+          from: Same
+    # TLS ends here for all UIs. Behind the gateway the traffic is plain HTTP.
+    - name: https
+      protocol: HTTPS
+      port: 443
+      hostname: "*.lab.home.arpa"
+      tls:
+        mode: Terminate
+        certificateRefs:
+          - kind: Secret
+            name: lab-tls
       allowedRoutes:
         namespaces:
           from: All

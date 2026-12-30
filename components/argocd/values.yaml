@@ -7,3 +7,9 @@ dex:
 
 notifications:
   enabled: false
+
+# TLS ends at the gateway (components/gateway). Without this the server would
+# answer the plain HTTP requests of the gateway with a redirect to HTTPS.
+configs:
+  params:
+    server.insecure: true

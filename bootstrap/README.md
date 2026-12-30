@@ -250,7 +250,9 @@ Checks, a few minutes later:
 
 From the workstation:
 
-    curl -s -o /dev/null -w '%{http_code}\n' http://hubble.lab.home.arpa/    # 200
+    # in a copy of this repository
+    curl -s --cacert components/cert-manager/lab-ca.crt -o /dev/null \
+      -w '%{http_code}\n' https://hubble.lab.home.arpa/    # 200
 
 ## 7. After the bootstrap
 
@@ -260,19 +262,29 @@ delete the secret:
     kubectl -n argocd get secret argocd-initial-admin-secret -o jsonpath='{.data.password}' | base64 -d
     kubectl -n argocd delete secret argocd-initial-admin-secret
 
-The UI has no route at the gateway yet. Open it through an SSH tunnel.
-The first command runs on the workstation and opens a session on the node,
-the second one runs in that session:
+The UI is at `https://argocd.lab.home.arpa`, user `admin`. The workstation
+needs two things, once each:
+
+- An entry in `/etc/hosts` that points the name to 192.168.1.240.
+- The CA `components/cert-manager/lab-ca.crt` as a trusted root. On macOS:
+
+      sudo security add-trusted-cert -d -r trustRoot -p ssl \
+        -k /Library/Keychains/System.keychain lab-ca.crt
+
+The CA is the same after a new bootstrap, so this step is not repeated.
+
+If the gateway does not work, open the UI through an SSH tunnel. The first
+command runs on the workstation and opens a session on the node, the second
+one runs in that session. The tunnel encrypts the plain HTTP:
 
     # on the workstation
     ssh -L 8080:localhost:8080 <user>@192.168.1.51
     # on the node, in the session just opened
-    kubectl port-forward svc/argocd-server -n argocd 8080:443
+    kubectl port-forward svc/argocd-server -n argocd 8080:80
 
-Then open `https://localhost:8080` on the workstation, user `admin`. If the
-port-forward reports "address already in use", the tunnel command was run
-on the node by mistake: `exit` that session and start the tunnel on the
-workstation.
+Then open `http://localhost:8080` on the workstation. If the port-forward
+reports "address already in use", the tunnel command was run on the node by
+mistake: `exit` that session and start the tunnel on the workstation.
 
 Run the playbook a second time. It starts the two timers, which it only
 enables while there is no cluster. Expected: `changed=1` (one task starts

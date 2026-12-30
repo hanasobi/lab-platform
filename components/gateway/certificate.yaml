@@ -1,0 +1,22 @@
+apiVersion: cert-manager.io/v1
+kind: Certificate
+metadata:
+  name: lab-tls
+  namespace: gateway
+spec:
+  secretName: lab-tls
+  dnsNames:
+    - "*.lab.home.arpa"
+  # macOS rejects server certificates without "server auth" and those that are
+  # valid for more than 825 days.
+  usages:
+    - digital signature
+    - server auth
+  duration: 2160h
+  renewBefore: 720h
+  privateKey:
+    algorithm: ECDSA
+    size: 256
+  issuerRef:
+    kind: ClusterIssuer
+    name: lab-ca
