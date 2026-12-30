@@ -6,14 +6,30 @@
     group: root
     mode: "0755"
 
-- name: Add the signing key of the Kubernetes package repository
+# Fetched on every run, not only when the file is missing: the project extends
+# the lifetime of the key from time to time, and an expired copy makes apt
+# reject the repository (29 December 2026). The fingerprint must stay the same.
+- name: Install or renew the signing key of the Kubernetes package repository
   ansible.builtin.shell: |
-    set -o pipefail
+    set -euo pipefail
+    keyring=/etc/apt/keyrings/kubernetes-apt-keyring.gpg
+    tmp=$(mktemp)
+    trap 'rm -f "$tmp"' EXIT
     curl -fsSL https://pkgs.k8s.io/core:/stable:/v{{ kubernetes_minor }}/deb/Release.key \
-      | gpg --dearmor -o /etc/apt/keyrings/kubernetes-apt-keyring.gpg
+      | gpg --dearmor > "$tmp"
+    fpr=$(gpg --show-keys --with-colons "$tmp" | awk -F: '$1 == "fpr" && !n++ {print $10}')
+    if [ "$fpr" != "{{ kubernetes_key_fingerprint }}" ]; then
+      echo "unexpected key fingerprint: $fpr" >&2
+      exit 1
+    fi
+    if ! cmp -s "$tmp" "$keyring"; then
+      install -o root -g root -m 0644 "$tmp" "$keyring"
+      echo renewed
+    fi
   args:
-    creates: /etc/apt/keyrings/kubernetes-apt-keyring.gpg
     executable: /bin/bash
+  register: kubernetes_key
+  changed_when: "'renewed' in kubernetes_key.stdout"
 
 - name: Add the Kubernetes package repository
   ansible.builtin.copy:
@@ -27,7 +43,7 @@
 - name: Refresh the package index
   ansible.builtin.apt:
     update_cache: true
-  when: kubernetes_repo is changed
+  when: kubernetes_repo is changed or kubernetes_key is changed
 
 - name: Install kubelet, kubeadm and kubectl
   ansible.builtin.apt:

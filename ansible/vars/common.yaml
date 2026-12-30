@@ -7,6 +7,8 @@ timezone: Europe/Berlin
 # the packages are on hold, so apt refuses to move them from here.
 kubernetes_minor: "1.36"
 kubernetes_version: "1.36.8"
+# Signing key of pkgs.k8s.io. Verify a new value against a second source.
+kubernetes_key_fingerprint: DE15B14486CD377B9E876E1A234654DA9A296436
 containerd_version: "2.2.1"
 
 # Control plane tooling. etcd_version must match the etcd image of the
